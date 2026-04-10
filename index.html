@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yelo x Jungoo — Super-App Wallet API</title>
+<style>
+  :root { --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #c9d1d9; --heading: #f0f6fc; --accent: #58a6ff; --green: #3fb950; --red: #f85149; --orange: #d29922; --purple: #bc8cff; --code-bg: #0d1117; --tag-bg: #1f2937; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+  h1 { color: var(--heading); font-size: 28px; margin-bottom: 8px; }
+  h1 span { color: var(--accent); }
+  .subtitle { color: #8b949e; font-size: 15px; margin-bottom: 40px; }
+  h2 { color: var(--heading); font-size: 20px; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  h3 { color: var(--heading); font-size: 16px; margin: 32px 0 12px; }
+  p, li { font-size: 14px; margin-bottom: 8px; }
+  ul { padding-left: 20px; margin-bottom: 16px; }
+  strong { color: var(--heading); }
+  code { background: var(--tag-bg); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: 'SF Mono', Consolas, monospace; }
+  a { color: var(--accent); text-decoration: none; }
+
+  /* Method badges */
+  .method { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; margin-right: 8px; vertical-align: middle; }
+  .method-get { background: rgba(63, 185, 80, 0.15); color: var(--green); border: 1px solid rgba(63, 185, 80, 0.3); }
+  .method-post { background: rgba(88, 166, 255, 0.15); color: var(--accent); border: 1px solid rgba(88, 166, 255, 0.3); }
+
+  /* Endpoint cards */
+  .endpoint { background: var(--card); border: 1px solid var(--border); border-radius: 8px; margin: 16px 0 24px; overflow: hidden; }
+  .endpoint-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .endpoint-path { font-family: 'SF Mono', Consolas, monospace; font-size: 14px; color: var(--heading); }
+  .endpoint-desc { font-size: 13px; color: #8b949e; margin-left: auto; }
+  .endpoint-body { padding: 20px; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13px; }
+  th { background: var(--tag-bg); color: var(--heading); text-align: left; padding: 8px 12px; font-weight: 600; border: 1px solid var(--border); }
+  td { padding: 8px 12px; border: 1px solid var(--border); vertical-align: top; }
+  td code { font-size: 12px; }
+  tr:nth-child(even) { background: rgba(22, 27, 34, 0.5); }
+
+  /* Code blocks */
+  .code-block { position: relative; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; margin: 12px 0; overflow-x: auto; }
+  .code-block-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--tag-bg); border-bottom: 1px solid var(--border); font-size: 12px; color: #8b949e; }
+  .code-block pre { padding: 16px; margin: 0; font-size: 13px; font-family: 'SF Mono', Consolas, monospace; line-height: 1.5; white-space: pre; color: var(--text); }
+  .copy-btn { background: transparent; border: 1px solid var(--border); color: #8b949e; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Response tabs */
+  .response-tabs { display: flex; gap: 0; margin-top: 16px; border-bottom: 1px solid var(--border); }
+  .response-tab { padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid transparent; border-bottom: none; border-radius: 6px 6px 0 0; color: #8b949e; background: transparent; }
+  .response-tab:hover { color: var(--text); }
+  .response-tab.active { background: var(--card); border-color: var(--border); border-bottom-color: var(--card); color: var(--heading); margin-bottom: -1px; }
+  .response-tab .status { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+  .status-200 { background: var(--green); }
+  .status-400 { background: var(--orange); }
+  .status-404 { background: var(--red); }
+  .status-409 { background: var(--purple); }
+  .response-panel { display: none; }
+  .response-panel.active { display: block; }
+
+  /* Flow diagrams */
+  .flow { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin: 16px 0; font-family: 'SF Mono', Consolas, monospace; font-size: 13px; line-height: 1.8; }
+  .flow .step { color: var(--text); }
+  .flow .step-num { color: var(--accent); font-weight: 700; }
+  .flow .highlight { color: var(--green); font-weight: 600; }
+  .flow .dim { color: #8b949e; }
+  .flow .warn { color: var(--orange); }
+
+  /* Callout */
+  .callout { padding: 12px 16px; border-radius: 6px; margin: 12px 0; font-size: 13px; border-left: 3px solid; }
+  .callout-info { background: rgba(88, 166, 255, 0.08); border-color: var(--accent); }
+  .callout-warn { background: rgba(210, 153, 34, 0.08); border-color: var(--orange); }
+  .callout-success { background: rgba(63, 185, 80, 0.08); border-color: var(--green); }
+
+  /* Section nav */
+  .nav { position: fixed; top: 24px; right: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 16px; font-size: 12px; max-width: 200px; z-index: 10; }
+  .nav a { display: block; padding: 4px 0; color: #8b949e; }
+  .nav a:hover { color: var(--accent); }
+  .nav-title { color: var(--heading); font-weight: 600; margin-bottom: 8px; }
+  @media (max-width: 1200px) { .nav { display: none; } }
+
+  /* Direction label */
+  .direction { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; margin-left: 8px; }
+  .dir-outbound { background: rgba(88, 166, 255, 0.15); color: var(--accent); }
+  .dir-inbound { background: rgba(188, 140, 255, 0.15); color: var(--purple); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-title">Contents</div>
+  <a href="#overview">Overview</a>
+  <a href="#auth">Authentication</a>
+  <a href="#split-payments">Split Payments</a>
+  <a href="#yelo-to-jungoo">Yelo &rarr; Jungoo</a>
+  <a href="#jungoo-to-yelo">Jungoo &rarr; Yelo</a>
+  <a href="#errors">Error Codes</a>
+</nav>
+
+<div class="container">
+
+<h1>Yelo <span>&times;</span> Jungoo</h1>
+<p class="subtitle">Super-App Wallet Open API Documentation</p>
+
+<h2 id="overview">Overview</h2>
+<p>Symmetric wallet integration between <strong>Yelo</strong> (food/marketplace) and <strong>Jungoo</strong> (cab rides). Each platform exposes <strong>3 Open API endpoints</strong> so the other can read balance, deduct, and fetch history.</p>
+
+<ul>
+  <li>The platform that <strong>owns the order</strong> owns the transaction log</li>
+  <li>Split payments: the ordering platform stores ONE unified history entry; the other platform deducts silently (no log)</li>
+  <li>Full cross-platform payments: the deducted platform stores the log; the ordering platform fetches it for display</li>
+  <li>Refunds are handled internally &mdash; each platform refunds the full order amount to its own wallet. <strong>No cross-platform refund API needed</strong></li>
+</ul>
+
+<h2 id="auth">Authentication</h2>
+<p>All endpoints require <code>api_key</code> &mdash; a marketplace-level key generated from the Yelo dashboard.</p>
+<p>The <code>api_key</code> resolves to a <code>marketplace_user_id</code> automatically. Users are identified by <code>phone</code> (with country code, e.g. <code>+9194946464</code>).</p>
+
+<h2 id="split-payments">How Split Payments Work</h2>
+
+<h3>Case A: Split (both wallets used)</h3>
+<p>Food order &#8377;50 &mdash; Yelo balance &#8377;20, Jungoo balance &#8377;30.</p>
+<div class="flow">
+  <div class="step"><span class="step-num">1.</span> Yelo deducts <span class="highlight">&#8377;20</span> from Yelo wallet</div>
+  <div class="step"><span class="step-num">2.</span> Yelo calls Jungoo deduct: amount=30, <span class="warn">store_log=false</span></div>
+  <div class="step"><span class="step-num">3.</span> Jungoo deducts &#8377;30, does <span class="warn">NOT</span> create a history entry</div>
+  <div class="step"><span class="step-num">4.</span> Yelo stores ONE entry: <span class="dim">transacting_amount=20, meta_data={jungoo_portion:30}</span></div>
+  <div class="step"><span class="step-num">5.</span> User sees: <span class="highlight">"Food Order #123 &mdash; &#8377;50"</span> <span class="dim">(display_amount = 20 + 30)</span></div>
+</div>
+
+<h3>Case B: 100% from Jungoo wallet (Yelo = 0)</h3>
+<p>Food order &#8377;50 &mdash; Yelo balance &#8377;0, Jungoo balance &#8377;50.</p>
+<div class="flow">
+  <div class="step"><span class="step-num">1.</span> Yelo calls Jungoo deduct: amount=50, <span class="highlight">store_log=true</span></div>
+  <div class="step"><span class="step-num">2.</span> Jungoo deducts &#8377;50 and <span class="highlight">DOES</span> create a history entry</div>
+  <div class="step"><span class="step-num">3.</span> Yelo does NOT create a wallet history entry</div>
+  <div class="step"><span class="step-num">4.</span> Yelo fetches Jungoo history &rarr; this txn appears in merged view</div>
+</div>
+
+<h3>Case C: 100% from Yelo wallet</h3>
+<p>Normal flow. No Jungoo API call. Standard Yelo wallet deduction.</p>
+
+<h3>Cancellation / Refund</h3>
+<div class="callout callout-info">
+  <strong>Food order cancelled:</strong> Yelo refunds the FULL amount to Yelo wallet &mdash; regardless of original split. Jungoo is NOT called.<br>
+  <strong>Ride order cancelled:</strong> Jungoo refunds the FULL amount to Jungoo wallet. Yelo is NOT called.<br>
+  Each platform absorbs the cross-wallet portion into its own refund.
+</div>
+
+<!-- ========== YELO → JUNGOO ========== -->
+<h2 id="yelo-to-jungoo">Endpoints: Yelo &rarr; Jungoo <span class="direction dir-outbound">OUTBOUND</span></h2>
+<p>What <strong>Jungoo needs to build</strong>. Yelo will call these endpoints.</p>
+
+<!-- Balance -->
+<div class="endpoint">
+  <div class="endpoint-header">
+    <span class="method method-get">GET</span>
+    <span class="endpoint-path">/open/super-app/wallet/balance</span>
+    <span class="endpoint-desc">Get Jungoo wallet balance</span>
+  </div>
+  <div class="endpoint-body">
+    <h3>Query Params</h3>
+    <table>
+      <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+      <tr><td><code>api_key</code></td><td>string</td><td>Yes</td><td>Marketplace API key</td></tr>
+      <tr><td><code>phone</code></td><td>string</td><td>Yes</td><td>User phone with country code</td></tr>
+      <tr><td><code>marketplace_user_id</code></td><td>number</td><td>Yes</td><td>Marketplace identifier</td></tr>
+    </table>
+
+    <div class="response-tabs" data-group="jungoo-balance">
+      <div class="response-tab active" onclick="showTab(this, 'jb-200')"><span class="status status-200"></span>200</div>
+      <div class="response-tab" onclick="showTab(this, 'jb-404')"><span class="status status-404"></span>404</div>
+    </div>
+    <div id="jb-200" class="response-panel active">
+      <div class="code-block"><div class="code-block-header"><span>Response &mdash; Success</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  "message": "Successful",
+  "status": 200,
+  "data": {
+    "wallet_balance": 30.00,
+    "currency": "INR"
+  }
+}</pre></div>
+    </div>
+    <div id="jb-404" class="response-panel">
+      <div class="code-block"><div class="code-block-header"><span>Response &mdash; User Not Found</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  "message": "Phone number not registered",
+  "status": 404,
+  "data": { "error_code": "USER_NOT_FOUND", "wallet_balance": 0 }
+}</pre></div>
+    </div>
+    <div class="callout callout-warn">On 404, Yelo treats Jungoo balance as 0 (graceful fallback). Balance <strong>can be negative</strong> (user has ride debt).</div>
+  </div>
+</div>
+
+<!-- Deduct -->
+<div class="endpoint">
+  <div class="endpoint-header">
+    <span class="method method-post">POST</span>
+    <span class="endpoint-path">/open/super-app/wallet/deduct</span>
+    <span class="endpoint-desc">Deduct from Jungoo wallet</span>
+  </div>
+  <div class="endpoint-body">
+    <h3>Request Body</h3>
+    <table>
+      <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+      <tr><td><code>api_key</code></td><td>string</td><td>Yes</td><td>Marketplace API key</td></tr>
+      <tr><td><code>phone</code></td><td>string</td><td>Yes</td><td>User phone with country code</td></tr>
+      <tr><td><code>marketplace_user_id</code></td><td>number</td><td>Yes</td><td>Marketplace identifier</td></tr>
+      <tr><td><code>amount</code></td><td>number</td><td>Yes</td><td>Amount to deduct (positive)</td></tr>
+      <tr><td><code>total_order_amount</code></td><td>number</td><td>Yes</td><td>Full order amount (may differ from <code>amount</code> in splits)</td></tr>
+      <tr><td><code>idempotency_key</code></td><td>string</td><td>Yes</td><td>Unique key per order. Safe to retry.</td></tr>
+      <tr><td><code>store_log</code></td><td>boolean</td><td>Yes</td><td><code>false</code> = silent deduction (split). <code>true</code> = create history entry (100% Jungoo).</td></tr>
+      <tr><td><code>description</code></td><td>string</td><td>No</td><td>Human-readable note</td></tr>
+    </table>
+
+    <div class="callout callout-info">
+      <strong><code>store_log</code> behavior:</strong><br>
+      <code>false</code> &mdash; Deduct money but do NOT create a transaction history entry. The ordering platform shows a merged entry on its side.<br>
+      <code>true</code> &mdash; Deduct AND create a history entry. The ordering platform will fetch it via the history endpoint.
+    </div>
+
+    <div class="response-tabs" data-group="jungoo-deduct">
+      <div class="response-tab active" onclick="showTab(this, 'jd-200')"><span class="status status-200"></span>200</div>
+      <div class="response-tab" onclick="showTab(this, 'jd-409')"><span class="status status-409"></span>409</div>
+      <div class="response-tab" onclick="showTab(this, 'jd-400')"><span class="status status-400"></span>400</div>
+    </div>
+    <div id="jd-200" class="response-panel active">
+      <div class="code-block"><div class="code-block-header"><span>Response &mdash; Success</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  "message": "Successful",
+  "status": 200,
+  "data": {
+    "txn_id": "JNG_TXN_abc123",
+    "balance_after": 0.00
+  }
+}</pre></div>
+    </div>
+    <div id="jd-409" class="response-panel">
+      <div class="code-block"><div class="code-block-header"><span>Response &mdash; Duplicate (treat as success)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  "message": "Duplicate request - original response returned",
+  "status": 409,
+  "data": {
+    "txn_id": "JNG_TXN_abc123",
+    "balance_after": 0.00
+  }
+}</pre></div>
+    </div>
+    <div id="jd-400" class="response-panel">
+      <div class="code-block"><div class="code-block-header"><span>Response &mdash; Insufficient Balance</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  "message": "Insufficient balance. Current: 20, Requested: 30",
+  "status": 400,
+  "data": { "error_code": "INSUFFICIENT_BALANCE" }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- History -->
+<div class="endpoint">
+  <div class="endpoint-header">
+    <span class="method method-get">GET</span>
+    <span class="endpoint-path">/open/super-app/wallet/history</span>
+    <span class="endpoint-desc">Get Jungoo wallet history</span>
+  </div>
+  <div class="endpoint-body">
+    <h3>Query Params</h3>
+    <table>
+      <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+      <tr><td><code>api_key</code></td><td>string</td><td>Yes</td><td>Marketplace API key</td></tr>
+      <tr><td><code>phone</code></td><td>string</td><td>Yes</td><td>User phone with country code</td></tr>
+      <tr><td><code>marketplace_user_id</code></td><td>number</td><td>Yes</td><td>Marketplace identifier</td></tr>
+      <tr><td><code>before_timestamp</code></td><td>number</td><td>No</td><td>Unix seconds &mdash; cursor for pagination</td></tr>
+      <tr><td><code>limit</code></td><td>number</td><td>No</td><td>Max results (1-100, default 20)</td></tr>
+    </table>
+
+    <div class="code-block"><div class="code-block-header"><span>Response &mdash; 200</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>{
+  "message": "Successful",
+  "status": 200,
+  "data": [
+    { "txn_id": "JNG_TXN_abc123", "type": "RIDE_DEDUCTION", "amount": 50.00, "description": "Ride to Airport", "created_at": 1712345678 },
+    { "txn_id": "JNG_TXN_def456", "type": "WALLET_TOPUP", "amount": 200.00, "description": "Wallet top-up", "created_at": 1712341234 }
+  ]
+}</pre></div>
+
+    <h3>Expected <code>type</code> values</h3>
+    <table>
+      <tr><th>type</th><th>Meaning</th></tr>
+      <tr><td><code>RIDE_DEDUCTION</code></td><td>Cab ride payment</td></tr>
+      <tr><td><code>WALLET_TOPUP</code></td><td>User added money</td></tr>
+      <tr><td><code>ADMIN_CREDIT</code></td><td>Admin credited</td></tr>
+      <tr><td><code>CASHBACK</code></td><td>Cashback reward</td></tr>
+      <tr><td><code>FOOD_DEDUCTION</code></td><td>Food order (only when <code>store_log=true</code>)</td></tr>
+    </table>
+    <div class="callout callout-warn">Transactions created with <code>store_log=false</code> must <strong>NOT</strong> appear in this response.</div>
+  </div>
+</div>
+
+<!-- ========== JUNGOO → YELO ========== -->
+<h2 id="jungoo-to-yelo">Endpoints: Jungoo &rarr; Yelo <span class="direction dir-inbound">INBOUND</span></h2>
+<p>Already built on Yelo side. Base URL: <code>https://test-api-3025.jungleworks.com</code></p>
+
+<!-- Yelo Balance -->
+<div class="endpoint">
+  <div class="endpoint-header">
+    <span class="method method-get">GET</span>
+    <span class="endpoint-path">/open/super-app/wallet/balance</span>
+    <span class="endpoint-desc">Get Yelo wallet balance</span>
+  </div>
+  <div class="endpoint-body">
+    <div class="code-block"><div class="code-block-header"><span>cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>curl -s -X GET \
+  'https://test-api-3025.jungleworks.com/open/super-app/wallet/balance?api_key=YOUR_API_KEY&phone=%2B9194946464&marketplace_user_id=510012362'</pre></div>
+
+    <div class="response-tabs" data-group="yelo-balance">
+      <div class="response-tab active" onclick="showTab(this, 'yb-200')"><span class="status status-200"></span>200</div>
+      <div class="response-tab" onclick="showTab(this, 'yb-404')"><span class="status status-404"></span>404</div>
+    </div>
+    <div id="yb-200" class="response-panel active">
+      <div class="code-block"><div class="code-block-header"><span>Success</span></div><pre>{
+  "message": "Successful",
+  "status": 200,
+  "data": { "wallet_balance": 346, "currency": "R" }
+}</pre></div>
+    </div>
+    <div id="yb-404" class="response-panel">
+      <div class="code-block"><div class="code-block-header"><span>User Not Found</span></div><pre>{
+  "message": "Phone number not registered on this marketplace",
+  "status": 404,
+  "data": { "error_code": "USER_NOT_FOUND" }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- Yelo Deduct -->
+<div class="endpoint">
+  <div class="endpoint-header">
+    <span class="method method-post">POST</span>
+    <span class="endpoint-path">/open/super-app/wallet/deduct</span>
+    <span class="endpoint-desc">Deduct from Yelo wallet</span>
+  </div>
+  <div class="endpoint-body">
+    <div class="code-block"><div class="code-block-header"><span>cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>curl -s -X POST \
+  'https://test-api-3025.jungleworks.com/open/super-app/wallet/deduct' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "api_key": "YOUR_API_KEY",
+    "phone": "+9194946464",
+    "marketplace_user_id": 510012362,
+    "amount": 30,
+    "total_order_amount": 80,
+    "idempotency_key": "RIDE_ORDER_12345",
+    "store_log": false,
+    "description": "Cab ride #12345"
+  }'</pre></div>
+
+    <table>
+      <tr><th>Param</th><th>Type</th><th>Required</th><th>Description</th></tr>
+      <tr><td><code>api_key</code></td><td>string</td><td>Yes</td><td>Marketplace API key</td></tr>
+      <tr><td><code>phone</code></td><td>string</td><td>Yes</td><td>User phone with country code</td></tr>
+      <tr><td><code>marketplace_user_id</code></td><td>number</td><td>Yes</td><td>Marketplace identifier</td></tr>
+      <tr><td><code>amount</code></td><td>number</td><td>Yes</td><td>Amount to deduct from Yelo wallet</td></tr>
+      <tr><td><code>total_order_amount</code></td><td>number</td><td>Yes</td><td>Full ride order amount (for context)</td></tr>
+      <tr><td><code>idempotency_key</code></td><td>string</td><td>Yes</td><td>Unique key per ride. Safe to retry.</td></tr>
+      <tr><td><code>store_log</code></td><td>boolean</td><td>Yes</td><td><code>false</code> = Jungoo shows merged txn, Yelo hides. <code>true</code> = Yelo shows in wallet.</td></tr>
+      <tr><td><code>description</code></td><td>string</td><td>No</td><td>Human-readable note</td></tr>
+    </table>
+
+    <div class="response-tabs" data-group="yelo-deduct">
+      <div class="response-tab active" onclick="showTab(this, 'yd-200')"><span class="status status-200"></span>200</div>
+      <div class="response-tab" onclick="showTab(this, 'yd-409')"><span class="status status-409"></span>409</div>
+      <div class="response-tab" onclick="showTab(this, 'yd-400')"><span class="status status-400"></span>400</div>
+    </div>
+    <div id="yd-200" class="response-panel active">
+      <div class="code-block"><div class="code-block-header"><span>Success</span></div><pre>{
+  "message": "Successful",
+  "status": 200,
+  "data": { "txn_id": "PAID-abc123xyz...", "balance_after": 316 }
+}</pre></div>
+    </div>
+    <div id="yd-409" class="response-panel">
+      <div class="code-block"><div class="code-block-header"><span>Duplicate</span></div><pre>{
+  "message": "Duplicate request - original response returned",
+  "status": 409,
+  "data": { "txn_id": "PAID-abc123xyz...", "balance_after": 316 }
+}</pre></div>
+    </div>
+    <div id="yd-400" class="response-panel">
+      <div class="code-block"><div class="code-block-header"><span>Insufficient Balance</span></div><pre>{
+  "message": "Insufficient balance. Current: 20, Requested: 30",
+  "status": 400,
+  "data": { "error_code": "INSUFFICIENT_BALANCE" }
+}</pre></div>
+    </div>
+  </div>
+</div>
+
+<!-- Yelo History -->
+<div class="endpoint">
+  <div class="endpoint-header">
+    <span class="method method-get">GET</span>
+    <span class="endpoint-path">/open/super-app/wallet/history</span>
+    <span class="endpoint-desc">Get Yelo wallet history</span>
+  </div>
+  <div class="endpoint-body">
+    <div class="code-block"><div class="code-block-header"><span>cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>curl -s -X GET \
+  'https://test-api-3025.jungleworks.com/open/super-app/wallet/history?api_key=YOUR_API_KEY&phone=%2B9194946464&marketplace_user_id=510012362&limit=10'</pre></div>
+
+    <div class="code-block"><div class="code-block-header"><span>With pagination cursor</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div><pre>curl -s -X GET \
+  'https://test-api-3025.jungleworks.com/open/super-app/wallet/history?api_key=YOUR_API_KEY&phone=%2B9194946464&marketplace_user_id=510012362&limit=10&before_timestamp=1706345519'</pre></div>
+
+    <div class="code-block"><div class="code-block-header"><span>Response &mdash; 200</span></div><pre>{
+  "message": "Successful",
+  "status": 200,
+  "data": [
+    { "txn_id": "PAID-abc123...", "type": "FOOD_DEDUCTION", "amount": 50, "description": "Paid for order #789", "created_at": 1706345519 },
+    { "txn_id": "ch_3Su9Zt...", "type": "WALLET_TOPUP", "amount": 300, "description": "", "created_at": 1706344379 }
+  ]
+}</pre></div>
+
+    <h3>Yelo transaction types</h3>
+    <table>
+      <tr><th>type</th><th>Meaning</th></tr>
+      <tr><td><code>WALLET_TOPUP</code></td><td>User added money</td></tr>
+      <tr><td><code>FOOD_DEDUCTION</code></td><td>Food order payment</td></tr>
+      <tr><td><code>FOOD_REFUND</code></td><td>Food order refund</td></tr>
+      <tr><td><code>ADMIN_CREDIT</code></td><td>Admin credited</td></tr>
+      <tr><td><code>CASHBACK</code></td><td>Cashback reward</td></tr>
+      <tr><td><code>RIDE_DEDUCTION</code></td><td>Ride deduction (only <code>store_log=true</code>)</td></tr>
+      <tr><td><code>WALLET_UPDATE</code></td><td>Other wallet txn</td></tr>
+    </table>
+    <div class="callout callout-warn"><code>store_log=false</code> transactions will NOT appear in this response.</div>
+  </div>
+</div>
+
+<!-- Error codes -->
+<h2 id="errors">Error Codes (all endpoints)</h2>
+<table>
+  <tr><th>HTTP</th><th>error_code</th><th>When</th></tr>
+  <tr><td><span class="method method-get" style="font-size:11px">200</span></td><td>&mdash;</td><td>Success</td></tr>
+  <tr><td><span class="method" style="background:rgba(210,153,34,0.15);color:var(--orange);border:1px solid rgba(210,153,34,0.3);font-size:11px">400</span></td><td><code>INSUFFICIENT_BALANCE</code></td><td>Deduct: wallet balance &lt; requested</td></tr>
+  <tr><td><span class="method" style="background:rgba(248,81,73,0.15);color:var(--red);border:1px solid rgba(248,81,73,0.3);font-size:11px">404</span></td><td><code>USER_NOT_FOUND</code></td><td>Phone not registered</td></tr>
+  <tr><td><span class="method" style="background:rgba(188,140,255,0.15);color:var(--purple);border:1px solid rgba(188,140,255,0.3);font-size:11px">409</span></td><td>&mdash;</td><td>Duplicate <code>idempotency_key</code> (treat as success)</td></tr>
+  <tr><td><span class="method" style="background:rgba(248,81,73,0.15);color:var(--red);border:1px solid rgba(248,81,73,0.3);font-size:11px">500</span></td><td><code>INTERNAL_ERROR</code></td><td>Server error</td></tr>
+</table>
+
+<div style="margin-top:60px;padding:20px;text-align:center;color:#8b949e;font-size:12px;border-top:1px solid var(--border);">
+  Yelo &times; Jungoo Super-App Wallet API &mdash; Generated April 2026
+</div>
+
+</div>
+
+<script>
+function showTab(el, panelId) {
+  const group = el.parentElement;
+  group.querySelectorAll('.response-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const container = group.parentElement;
+  container.querySelectorAll('.response-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+}
+</script>
+</body>
+</html>
